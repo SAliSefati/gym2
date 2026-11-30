@@ -26,6 +26,8 @@ The interface is Persian, RTL, uses the Jalali (Solar Hijri) calendar, the
 ```
 backend/          FastAPI service (layered: api → services → repositories → models)
 frontend/         Vue 3 SPA
+deploy/apache/    Apache (XAMPP) site + reverse-proxy configuration
+scripts/          Windows PowerShell entry points (build/deploy, start/stop backend)
 docs/ADR/         Architecture decision records
 docs/features/    Per-feature SPEC.md and PLAN.md
 AGENTS.md         Engineering rules for contributors and AI agents
@@ -64,6 +66,19 @@ npm install
 npm run dev        # http://localhost:3000, proxies /api to the backend
 ```
 
+### Local Windows entry point (XAMPP + Apache)
+
+The production-like local URL is <http://localhost/club-management/>: Apache
+serves the built SPA from `C:/xampp/htdocs/club-management/` and reverse-proxies
+`/api` to Uvicorn on `127.0.0.1:8000` (same origin, no CORS). See the Persian
+guide [docs/XAMPP-LOCALHOST-SETUP.md](docs/XAMPP-LOCALHOST-SETUP.md) and
+[ADR-0007](docs/ADR/ADR-0007-xampp-local-deployment.md).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-and-deploy-xampp.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+```
+
 ### Tests
 
 ```bash
@@ -87,3 +102,4 @@ cd frontend && npm run test && npm run typecheck && npm run build
 * [Task-List.md](Task-List.md) — what is done and what is next
 * [docs/ADR](docs/ADR) — architecture decision records 0001–0006
 * [docs/features/authentication](docs/features/authentication) — auth SPEC/PLAN
+* [docs/XAMPP-LOCALHOST-SETUP.md](docs/XAMPP-LOCALHOST-SETUP.md) — راه‌اندازی محلی با XAMPP

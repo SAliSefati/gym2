@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------------------
+# Club Management System — Vue Router history fallback (Apache / XAMPP)
+#
+# Deployed automatically next to index.html by scripts/build-and-deploy-xampp.ps1.
+# Without it, refreshing http://localhost/club-management/dashboard would return
+# an Apache 404 because no such file exists on disk.
+#
+# Requires mod_rewrite and "AllowOverride FileInfo" (set in
+# conf/extra/httpd-club-management.conf).
+# ---------------------------------------------------------------------------
+
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /club-management/
+
+    # Real files and directories (assets, favicon, ...) are served as they are.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else is a client-side route: hand it to the Vue app.
+    RewriteRule ^ index.html [L]
+</IfModule>

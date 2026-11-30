@@ -33,18 +33,41 @@ Anything not ticked is not claimed as working.
 - [x] Connect frontend to backend through the API service layer.
 - [x] Run automated tests (backend + frontend).
 - [x] Provision the initial Club Owner through a controlled script.
+- [x] Fix session-restore ordering in `frontend/src/main.ts` so reloading a
+      protected route no longer bounces to the login page (found while verifying
+      the XAMPP build in a real browser).
 
 ## Phase 3: User Management
 
-- [ ] Create `SPEC.md`.
-- [ ] Create `PLAN.md`.
-- [ ] Implement coach management UI.
-- [ ] Implement student management UI.
-- [ ] Implement role-specific access refinements.
-- [ ] Write automated tests.
+- [x] Create `SPEC.md` (`docs/features/user-management/SPEC.md`).
+- [x] Create `PLAN.md` (`docs/features/user-management/PLAN.md`).
+- [ ] Record ADR-0007 (soft deactivation instead of delete).
+- [ ] Change `GET /api/v1/admin/users` to a paginated envelope with owner
+      exclusion, `role`/`is_active` filters, normalized search and stable order.
+- [ ] Add `GET /api/v1/admin/users/{id}`.
+- [ ] Add `PATCH /api/v1/admin/users/{id}` (name, email, phone only).
+- [ ] Add `PATCH /api/v1/admin/users/{id}/status` (activate/deactivate).
+- [ ] Revoke a member's refresh tokens on deactivation; keep roles immutable and
+      reject `club_owner` targets.
+- [ ] Write failing backend unit tests (service rules, guards, conflicts,
+      revocation).
+- [ ] Write failing backend integration tests (authz, pagination, filters,
+      error codes).
+- [ ] Add frontend types, API service and Pinia users store.
+- [ ] Implement role-specific access refinements (owner-only routes and nav,
+      guard redirects for coach/student).
+- [ ] Implement coach management UI (list, search, filter, create, edit,
+      deactivate/reactivate).
+- [ ] Implement student management UI (list, search, filter, edit,
+      deactivate/reactivate).
+- [ ] Add Persian locale strings, Jalali dates, Persian digits and RTL layout.
+- [ ] Write frontend store, component and router tests.
+- [ ] Run backend and frontend suites and report the actual output.
 
 > Foundation already in place: `POST /api/v1/admin/coaches` and
 > `GET /api/v1/admin/users` are implemented and tested for the owner role.
+> The list endpoint currently returns a bare array; Phase 3 replaces it with a
+> paginated envelope, so those tests must be updated with the change.
 
 ## Phase 4: Booking System
 
@@ -113,6 +136,26 @@ Anything not ticked is not claimed as working.
       no credentials in the sandbox — only the already-connected remote is usable).
 - [x] Push project to the connected remote (report the actual remote name).
 - [x] Verify remote repository branch.
+
+## Phase 10: Local XAMPP Deployment
+
+- [x] Record `ADR-0007` (XAMPP Apache serves the SPA, `/api` is reverse-proxied).
+- [x] Configure the Vite production base path `/club-management/` (dev server
+      stays at `/`), and drive Vue Router from `import.meta.env.BASE_URL`.
+- [x] Add the Apache configuration fragment (`deploy/apache/`) with `Alias`,
+      `AllowOverride FileInfo`, `ProxyPass /api`, and `Require local`.
+- [x] Add the SPA history-fallback `.htaccess` deployed beside `index.html`.
+- [x] Create `scripts/build-and-deploy-xampp.ps1` (lockfile install, build,
+      output validation, safe deploy, never touches the database).
+- [x] Create `scripts/start-backend.ps1` and `scripts/stop-backend.ps1`.
+- [x] Write the Persian setup guide `docs/XAMPP-LOCALHOST-SETUP.md`.
+- [x] Update `README.md` and `AGENTS.md` for the XAMPP local architecture.
+- [x] Verify the production build for `/club-management/`: `vue-tsc`, 35 unit
+      tests, `npm run build`, the Apache alias/rewrite/proxy rules exercised
+      locally, and a real browser run (registration, login, nested-route
+      refresh, RTL, Jalali date, assets) against the deployed bundle.
+- [ ] Verify on the Windows machine through `http://localhost/club-management/`
+      (requires XAMPP, which is not available in the development sandbox).
 
 ---
 

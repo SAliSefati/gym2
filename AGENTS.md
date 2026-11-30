@@ -27,6 +27,7 @@ not be implemented before their `SPEC.md` and `PLAN.md` exist.
 | Database | PostgreSQL in production; SQLite (aiosqlite) for local dev and tests |
 | Auth | JWT access tokens (HS256) + opaque rotating refresh tokens |
 | Quality | pytest, pytest-asyncio, HTTPX, Ruff, vue-tsc |
+| Local hosting (Windows) | XAMPP Apache 2.4 — serves the built SPA and reverse-proxies `/api` |
 
 Do not replace a listed technology without an ADR and explicit approval.
 
@@ -238,3 +239,28 @@ implemented per plan; automated tests cover logic, endpoints, validation and
 authorization and were **actually executed**; Persian/RTL/Jalali/phone/currency
 requirements hold; documentation and `Task-List.md` are updated; no secrets are
 committed; and the change is committed with a meaningful message.
+
+## 18. Local Windows deployment (XAMPP)
+
+The owner runs the application locally on Windows 11 through XAMPP Apache. This
+is the production-like local entry point; `vite dev` is only a hot-reload tool.
+
+* URL contract: `http://localhost/club-management/` (frontend) and
+  `http://localhost/api/v1/...` (API). API paths never change and are never
+  moved under `/club-management/`.
+* Apache serves the built SPA from `C:/xampp/htdocs/club-management/`; it
+  reverse-proxies only `/api` to `http://127.0.0.1:8000` with `mod_proxy`.
+  Apache never executes Python; Uvicorn is a separate process.
+* The production build uses Vite base `/club-management/` (override
+  `VITE_BASE_PATH`); the dev server keeps `/`. Vue Router must always use
+  `import.meta.env.BASE_URL`, never a hard-coded base.
+* Same-origin is the rule: `VITE_API_BASE_URL` stays empty, so no CORS and no
+  cookie `SameSite`/`Domain` workarounds are needed for the local deployment.
+* Configuration lives in `deploy/apache/` (`httpd-club-management.conf` and the
+  SPA `.htaccess`). Apache changes must be documented with rollback steps.
+* Tooling: `scripts/build-and-deploy-xampp.ps1`, `scripts/start-backend.ps1`,
+  `scripts/stop-backend.ps1`. Scripts install only from the lockfile, never
+  delete the database, and fail loudly instead of deploying a broken build.
+* `dist/` and `C:/xampp/htdocs/...` stay out of Git; `.env` and `*.db` are never
+  committed. The local database remains SQLite (ADR-0002) even though XAMPP
+  ships MariaDB; PostgreSQL remains the production target.

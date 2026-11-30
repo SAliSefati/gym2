@@ -50,7 +50,9 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export const router = createRouter({
-  history: createWebHistory(),
+  // BASE_URL is "/" in development and "/club-management/" in the XAMPP build,
+  // so router links and the history fallback stay inside the deployed folder.
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
 })

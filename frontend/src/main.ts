@@ -11,12 +11,15 @@ async function start(): Promise<void> {
   const pinia = createPinia()
 
   app.use(pinia)
-  app.use(router)
 
-  // Try to restore the session from the httpOnly refresh cookie before the
-  // first navigation, so guards see the real authentication state.
+  // Restore the session from the httpOnly refresh cookie *before* the router is
+  // installed. `app.use(router)` starts the first navigation immediately, and the
+  // guards must already see the real authentication state; otherwise a reload of
+  // a protected route is redirected to /login even though the refresh succeeds.
+  // Nothing is mounted yet, so there is no flash of the login page.
   await useAuthStore(pinia).bootstrap()
 
+  app.use(router)
   await router.isReady()
   app.mount('#app')
 }
