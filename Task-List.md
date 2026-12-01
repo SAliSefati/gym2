@@ -157,6 +157,35 @@ Anything not ticked is not claimed as working.
 - [ ] Verify on the Windows machine through `http://localhost/club-management/`
       (requires XAMPP, which is not available in the development sandbox).
 
+## Phase 11: Automated Deployment Workflow
+
+- [x] Add `scripts/deployment.config.ps1` (project path, htdocs path, app
+      folder, backend address, GitHub remote/branch, build and test commands,
+      backup root, backup count) with no credentials in it.
+- [x] Add shared helpers `scripts/lib/deployment-common.ps1` (messages, config
+      loading, path-safety checks, command execution, validation, confirmation).
+- [x] Extend `build-and-deploy-xampp.ps1`: backup before replacing, automatic
+      restore on failure, `-Rollback`, backup pruning, `-Yes`, and a guard that
+      refuses htdocs root, drive root, the project folder, or a backup folder
+      inside the deployed site.
+- [x] Add `scripts/publish-github.ps1`: status check, remote-divergence check,
+      secret/generated-path refusal, validation, diff review, confirmation,
+      commit, non-force push and remote hash verification (`-DryRun` supported).
+- [x] Add `scripts/deploy-all.ps1` with four separate steps and fail-fast
+      behaviour.
+- [x] Add beginner entry points `scripts/deploy-xampp.bat`,
+      `scripts/publish-github.bat`, `scripts/deploy-all.bat`.
+- [x] Write `docs/deployment/README.md` and `docs/deployment/TROUBLESHOOTING.md`
+      in Persian; update `README.md` and `AGENTS.md`.
+- [x] Test on Linux PowerShell 7.4.6: all scripts parse; deploy creates the
+      site; second deploy backs up; rollback restores byte-identical files;
+      pruning keeps `KeepBackups`; user files survive; failed build leaves the
+      live site untouched; unsafe paths are refused; publish refuses `.env`/
+      `.key` paths, refuses when the remote is ahead, and commits + pushes in an
+      isolated test repository.
+- [ ] Run the `.bat` files on the Windows machine (a `.bat` cannot be executed
+      in the Linux sandbox) and confirm the real XAMPP + Apache hop.
+
 ---
 
 ## Mandatory Feature Workflow

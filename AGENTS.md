@@ -261,6 +261,20 @@ is the production-like local entry point; `vite dev` is only a hot-reload tool.
 * Tooling: `scripts/build-and-deploy-xampp.ps1`, `scripts/start-backend.ps1`,
   `scripts/stop-backend.ps1`. Scripts install only from the lockfile, never
   delete the database, and fail loudly instead of deploying a broken build.
+* Deployment workflow (Phase 11): `.bat` entry points for humans
+  (`deploy-xampp.bat`, `publish-github.bat`, `deploy-all.bat`) over the
+  PowerShell logic in `scripts/*.ps1`, with shared helpers in
+  `scripts/lib/deployment-common.ps1`. All settings live in
+  `scripts/deployment.config.ps1`; no secret is ever read from or written to
+  it.
+* Every deployment backs up the live build to `BackupRoot` **outside** the
+  deployed folder, restores it automatically when copying fails, and supports
+  `-Rollback`. Only `index.html`, `assets/` and `.htaccess` may be replaced;
+  the backend, `.env` files and databases are never touched.
+* `publish-github.ps1` is the only path to a commit: it validates, refuses
+  sensitive or generated paths, stops when the remote has commits the local
+  branch lacks, shows the diff, and requires confirmation. It never force-pushes
+  and never commits on its own.
 * `dist/` and `C:/xampp/htdocs/...` stay out of Git; `.env` and `*.db` are never
   committed. The local database remains SQLite (ADR-0002) even though XAMPP
   ships MariaDB; PostgreSQL remains the production target.

@@ -43,3 +43,8 @@ Thumbs.db
 # --- Logs ------------------------------------------------------------------
 *.log
 logs/
+
+# --- Verification artefacts -------------------------------------------------
+# Local screenshots/previews captured while verifying a deployment. They are
+# not part of the shipped documentation, so they stay out of the repository.
+artifacts/

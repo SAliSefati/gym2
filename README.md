@@ -27,7 +27,8 @@ The interface is Persian, RTL, uses the Jalali (Solar Hijri) calendar, the
 backend/          FastAPI service (layered: api → services → repositories → models)
 frontend/         Vue 3 SPA
 deploy/apache/    Apache (XAMPP) site + reverse-proxy configuration
-scripts/          Windows PowerShell entry points (build/deploy, start/stop backend)
+docs/deployment/  Deployment workflow and troubleshooting guides (Persian)
+scripts/          Windows entry points (deploy, publish, start/stop backend)
 docs/ADR/         Architecture decision records
 docs/features/    Per-feature SPEC.md and PLAN.md
 AGENTS.md         Engineering rules for contributors and AI agents
@@ -75,9 +76,19 @@ guide [docs/XAMPP-LOCALHOST-SETUP.md](docs/XAMPP-LOCALHOST-SETUP.md) and
 [ADR-0007](docs/ADR/ADR-0007-xampp-local-deployment.md).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\build-and-deploy-xampp.ps1
-powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+.\scripts\deploy-xampp.bat          # build + deploy to XAMPP (with backup)
+.\scripts\deploy-xampp.bat -Rollback  # restore the previous build
+.\scripts\publish-github.bat       # validate, review, confirm, commit, push
+.\scripts\deploy-all.bat           # the whole workflow, step by step
+.\scripts\start-backend.ps1        # run the FastAPI backend on 127.0.0.1:8000
 ```
+
+Every path, command and branch is configured in
+`scripts/deployment.config.ps1`. The full walkthrough (in Persian) is
+[docs/deployment/README.md](docs/deployment/README.md), with
+[troubleshooting](docs/deployment/TROUBLESHOOTING.md). Nothing is committed or
+pushed without explicit confirmation, and a failed build never replaces the
+live site.
 
 ### Tests
 
@@ -103,3 +114,4 @@ cd frontend && npm run test && npm run typecheck && npm run build
 * [docs/ADR](docs/ADR) — architecture decision records 0001–0006
 * [docs/features/authentication](docs/features/authentication) — auth SPEC/PLAN
 * [docs/XAMPP-LOCALHOST-SETUP.md](docs/XAMPP-LOCALHOST-SETUP.md) — راه‌اندازی محلی با XAMPP
+* [docs/deployment/README.md](docs/deployment/README.md) — گردش‌کار استقرار و انتشار
